@@ -112,6 +112,16 @@ app.delete('/api/todos/:id', (req, res) => {
   });
 });
 
+// Test-only endpoint for deterministic instrumentation runs
+app.delete('/api/testing/todos', (req, res) => {
+  db.run('DELETE FROM todos', function(err) {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    res.json({ success: true });
+  });
+});
+
 // Health check
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });

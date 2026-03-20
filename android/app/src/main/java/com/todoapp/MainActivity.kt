@@ -7,14 +7,16 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import com.todoapp.ui.TodoListScreen
 import com.todoapp.ui.theme.TodoAppTheme
 
 class MainActivity : ComponentActivity() {
+    private val viewModel: TodoViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val viewModel: TodoViewModel by viewModels()
 
         setContent {
             TodoAppTheme {
@@ -37,5 +39,9 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    fun reloadTodos() {
+        viewModel.loadTodos()
     }
 }

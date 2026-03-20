@@ -46,12 +46,14 @@ class TodoApiService {
 
     suspend fun addTodo(title: String): Result<TodoItem> = withContext(Dispatchers.IO) {
         try {
-            val response = api.addTodo(title)
+            val response = api.addTodo(CreateTodoRequest(title))
             if (response.isSuccessful) {
                 response.body()?.let { body ->
-                    val todo = TodoItem.fromJson(body.todo)
-                    Result.success(todo)
-                } ?: Result.failure(Exception("No todo returned"))
+                    body.todo?.let { todoJson ->
+                        val todo = TodoItem.fromJson(todoJson)
+                        Result.success(todo)
+                    } ?: Result.failure(Exception("No todo returned"))
+                } ?: Result.failure(Exception("Empty response body"))
             } else {
                 Result.failure(Exception("HTTP ${response.code()}"))
             }
@@ -92,7 +94,7 @@ interface TodoApi {
     suspend fun getAllTodos(): retrofit2.Response<TodosResponse>
 
     @POST("api/todos")
-    suspend fun addTodo(@Body title: String): retrofit2.Response<TodoResponse>
+    suspend fun addTodo(@Body request: CreateTodoRequest): retrofit2.Response<TodoResponse>
 
     @PATCH("api/todos/{id}/complete")
     suspend fun toggleTodo(@Path("id") id: Int): retrofit2.Response<SuccessResponse>
@@ -111,4 +113,8 @@ data class TodoResponse(
 
 data class SuccessResponse(
     val success: Boolean?
+)
+
+data class CreateTodoRequest(
+    val title: String
 )

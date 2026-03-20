@@ -12,8 +12,19 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.todoapp.TodoItem
+
+object TodoListScreenTags {
+    const val AddTodoFab = "add_todo_fab"
+    const val AddTodoInput = "add_todo_input"
+    const val ConfirmAddButton = "confirm_add_button"
+
+    fun toggleTodo(id: Int) = "toggle_todo_$id"
+    fun deleteTodo(id: Int) = "delete_todo_$id"
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,7 +48,8 @@ fun TodoListScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { showAddDialog = true }
+                onClick = { showAddDialog = true },
+                modifier = Modifier.testTag(TodoListScreenTags.AddTodoFab)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add Todo")
             }
@@ -62,6 +74,7 @@ fun TodoListScreen(
 
     if (showAddDialog) {
         AddTodoDialog(
+            title = titleInput,
             onDismiss = { showAddDialog = false },
             onConfirm = {
                 if (titleInput.isNotBlank()) {
@@ -120,7 +133,8 @@ fun TodoItemRow(
         ) {
             Checkbox(
                 checked = todo.completed,
-                onCheckedChange = { onToggle() }
+                onCheckedChange = { onToggle() },
+                modifier = Modifier.testTag(TodoListScreenTags.toggleTodo(todo.id))
             )
 
             Text(
@@ -132,12 +146,15 @@ fun TodoItemRow(
                 } else {
                     MaterialTheme.colorScheme.onSurface
                 },
-                decoration = if (todo.completed) {
-                    androidx.compose.ui.text.TextDecoration.LineThrough
+                textDecoration = if (todo.completed) {
+                    TextDecoration.LineThrough
                 } else null
             )
 
-            IconButton(onClick = onDelete) {
+            IconButton(
+                onClick = onDelete,
+                modifier = Modifier.testTag(TodoListScreenTags.deleteTodo(todo.id))
+            ) {
                 Icon(
                     imageVector = Icons.Default.Delete,
                     contentDescription = "Delete",
@@ -171,6 +188,7 @@ fun EmptyState() {
 
 @Composable
 fun AddTodoDialog(
+    title: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
     onTitleChange: (String) -> Unit
@@ -180,14 +198,19 @@ fun AddTodoDialog(
         title = { Text("Add New Todo") },
         text = {
             OutlinedTextField(
-                value = onTitleChange.toString(),
+                value = title,
                 onValueChange = onTitleChange,
                 label = { Text("Todo title") },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(TodoListScreenTags.AddTodoInput)
             )
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            TextButton(
+                onClick = onConfirm,
+                modifier = Modifier.testTag(TodoListScreenTags.ConfirmAddButton)
+            ) {
                 Text("Add")
             }
         },
